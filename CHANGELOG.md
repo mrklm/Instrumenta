@@ -2,6 +2,27 @@
 
 Toutes les évolutions notables d'Instrumenta sont listées ici.
 
+## [1.6.5] - 2026-08-10
+
+### Modifié
+- Ajout du double tap mobile pour contrôler Lecture/Stop.
+- Affichage d'une invitation au mode paysage sur mobile en portrait.
+- Ajustement des réglages son par défaut.
+
+## [1.6.4] - 2026-08-10
+
+### Modifié
+- Réorganisation des commandes de lecture, tempo, son et boucle en panneaux distincts.
+- Remplacement des boutons Lecture/Stop par un bouton de transport unique avec icônes.
+- Harmonisation visuelle du panneau Métronome.
+
+## [1.6.3] - 2026-08-10
+
+### Modifié
+- Amélioration de l'aide intégrée et des libellés d'exercices.
+- Correction du reset par double-clic des potentiomètres.
+- Volume de basse à 0% désormais réellement silencieux.
+
 ## [1.6.2] - 2026-08-08
 
 ### Modifié

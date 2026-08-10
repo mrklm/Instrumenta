@@ -17,7 +17,7 @@ export const BASS_SOUND_PRESETS: readonly BassSoundPreset[] = [
   {
     id: "round-vintage",
     name: "Vintage rond",
-    settings: { volume: 72, tone: 38, drive: 10, distortion: 0, delay: 0, reverb: 0 },
+    settings: { volume: 50, tone: 18, drive: 20, distortion: 0, delay: 0, reverb: 0 },
   },
   {
     id: "finger-warm",

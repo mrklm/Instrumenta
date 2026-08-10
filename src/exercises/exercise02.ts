@@ -10,7 +10,7 @@ const motif: readonly Omit<BassNoteEvent, "id" | "startBeat">[] = [
 
 export const exercise02 = createFourMeasureExercise(
   "exercise-02",
-  "Exercice 2 — Corde E en mouvement",
+  "Exercice 2 - Corde E (MI) en mouvement",
   72,
   motif,
 );

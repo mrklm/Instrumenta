@@ -36,8 +36,8 @@ import "./App.css";
 const FRET_COUNT = 12;
 const DEFAULT_BASS_KNOB_SETTINGS = {
   volume: 50,
-  tone: 0,
-  drive: 10,
+  tone: 18,
+  drive: 20,
 } as const;
 
 const getExerciseSignature = (exercise: typeof bassExercises[number]) =>
@@ -45,12 +45,26 @@ const getExerciseSignature = (exercise: typeof bassExercises[number]) =>
     .map((event) => `${event.string}${event.fret}@${event.startBeat}`)
     .join("|")}`;
 
+const formatExerciseOptionLabel = (
+  categoryId: string,
+  exercise: typeof bassExercises[number],
+  exerciseIndex: number,
+) => {
+  if (categoryId !== "beginner") {
+    return exercise.title;
+  }
+
+  return `Débutant ${String(exerciseIndex + 1).padStart(2, "0")} - ${
+    exercise.title
+  }`;
+};
+
 function App() {
   const [exerciseIndex, setExerciseIndex] = useState(0);
   const currentExercise = bassExercises[exerciseIndex];
   const [tempo, setTempo] = useState(currentExercise.tempo);
   const [loop, setLoop] = useState(currentExercise.loop);
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [handedness, setHandedness] = useState<Handedness>("right");
   const [themeName, setThemeName] = useState<ThemeName>(DEFAULT_THEME_NAME);
   const [instrument, setInstrument] = useState<Instrument>("bass");
@@ -92,6 +106,7 @@ function App() {
   const metronome = useMemo(() => new SimpleMetronome(), []);
   const activeSoundIdsRef = useRef<Set<string>>(new Set());
   const lastMetronomeBeatRef = useRef<number | null>(null);
+  const lastMobileTapRef = useRef(0);
   const [snapshot, setSnapshot] = useState<PlaybackSnapshot>(
     playbackEngineRef.current.getSnapshot(),
   );
@@ -232,6 +247,14 @@ function App() {
     setSnapshot(playbackEngineRef.current.stop());
   };
 
+  const handleTransportToggle = () => {
+    if (snapshot.status === "playing") {
+      handleStop();
+    } else {
+      handlePlay();
+    }
+  };
+
   const handleTempoChange = (nextTempo: number) => {
     setTempo(nextTempo);
     setSnapshot(playbackEngineRef.current.setTempo(nextTempo));
@@ -266,11 +289,16 @@ function App() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== "Space" || shouldIgnorePlaybackShortcut(event.target)) {
+      if (event.code !== "Space") {
         return;
       }
 
       event.preventDefault();
+      event.stopPropagation();
+
+      if (event.repeat) {
+        return;
+      }
 
       if (playbackEngineRef.current.getSnapshot().status === "playing") {
         synth.stopAll();
@@ -290,8 +318,50 @@ function App() {
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [metronome, metronomeEnabled, soundEnabled, synth]);
+
+  useEffect(() => {
+    const handleTouchEnd = (event: TouchEvent) => {
+      if (!window.matchMedia("(pointer: coarse)").matches) {
+        return;
+      }
+
+      const now = window.performance.now();
+      const elapsed = now - lastMobileTapRef.current;
+      lastMobileTapRef.current = now;
+
+      if (elapsed <= 300) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (playbackEngineRef.current.getSnapshot().status === "playing") {
+          synth.stopAll();
+          activeSoundIdsRef.current.clear();
+          lastMetronomeBeatRef.current = null;
+          setSnapshot(playbackEngineRef.current.stop());
+        } else {
+          if (soundEnabled) {
+            synth.enable();
+          }
+
+          if (metronomeEnabled) {
+            metronome.enable();
+          }
+
+          setSnapshot(playbackEngineRef.current.play());
+        }
+      }
+    };
+
+    window.addEventListener("touchend", handleTouchEnd, {
+      capture: true,
+      passive: false,
+    });
+    return () => {
+      window.removeEventListener("touchend", handleTouchEnd, true);
+    };
   }, [metronome, metronomeEnabled, soundEnabled, synth]);
 
   const selectExercise = (nextIndex: number) => {
@@ -401,65 +471,62 @@ function App() {
         </div>
       </nav>
 
-      <div className="tempoDock">
-        <label
-          className="tempoKnob"
-          onDoubleClickCapture={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            handleTempoChange(currentExercise.tempo);
-          }}
-        >
-          <input
-            type="range"
-            min="40"
-            max="200"
-            value={tempo}
-            aria-label={`Tempo : ${tempo} BPM`}
-            onChange={(event) =>
-              handleTempoChange(Number(event.currentTarget.value))
-            }
-          />
-          <span
-            className="tempoKnobFace"
-            title="Double-clic : tempo de l'exercice"
-            style={
-              {
-                "--tempo-knob-rotation": `${tempoRotation}deg`,
-              } as React.CSSProperties
-            }
-          >
-            <span className="tempoKnobIndicator" />
-            <span className="tempoKnobValue">{tempo}</span>
-          </span>
-          <span className="tempoKnobLabel">Tempo</span>
-          <strong>{tempo} BPM</strong>
-        </label>
+      <div className="landscapeNotice" role="status" aria-live="polite">
+        <strong>Mode paysage recommandé</strong>
+        <span>Tournez votre appareil pour utiliser Instrumenta confortablement.</span>
+      </div>
 
-        <div className="tempoTransportControls" aria-label="Contrôles de lecture">
-          <button type="button" onClick={handlePlay} disabled={snapshot.status === "playing"}>
-            Lecture
+      <div className="leftControls">
+        <section className="transportPanel" aria-label="Contrôles de lecture">
+          <button
+            type="button"
+            className="transportToggleButton"
+            aria-label={
+              snapshot.status === "playing"
+                ? "Stopper la lecture"
+                : "Lancer la lecture"
+            }
+            title={snapshot.status === "playing" ? "Stop" : "Lecture"}
+            onClick={handleTransportToggle}
+          >
+            <span className="transportPlayIcon" aria-hidden="true" />
+            <span className="transportStopIcon" aria-hidden="true" />
           </button>
-          <button type="button" onClick={handleStop} disabled={snapshot.status === "stopped"}>
-            Stop
-          </button>
-          <label>
+        </section>
+
+        <div className="tempoDock">
+          <label
+            className="tempoKnob"
+            onDoubleClickCapture={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              handleTempoChange(currentExercise.tempo);
+            }}
+          >
             <input
-              type="checkbox"
-              checked={loop}
-              onChange={(event) => handleLoopChange(event.currentTarget.checked)}
-            />
-            Boucle
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={soundEnabled}
+              type="range"
+              min="40"
+              max="200"
+              value={tempo}
+              aria-label={`Tempo : ${tempo} BPM`}
               onChange={(event) =>
-                handleSoundEnabledChange(event.currentTarget.checked)
+                handleTempoChange(Number(event.currentTarget.value))
               }
             />
-            Son
+            <span
+              className="tempoKnobFace"
+              title="Double-clic : tempo de l'exercice"
+              style={
+                {
+                  "--tempo-knob-rotation": `${tempoRotation}deg`,
+                } as React.CSSProperties
+              }
+            >
+              <span className="tempoKnobIndicator" />
+              <span className="tempoKnobValue">{tempo}</span>
+            </span>
+            <span className="tempoKnobLabel">Tempo</span>
+            <strong>{tempo} BPM</strong>
           </label>
         </div>
 
@@ -543,6 +610,26 @@ function App() {
       </div>
 
       <div className="topControls">
+        <section className="playbackOptionsPanel" aria-label="Options de lecture">
+          <label>
+            <input
+              type="checkbox"
+              checked={soundEnabled}
+              onChange={(event) =>
+                handleSoundEnabledChange(event.currentTarget.checked)
+              }
+            />
+            Son
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={loop}
+              onChange={(event) => handleLoopChange(event.currentTarget.checked)}
+            />
+            Boucle
+          </label>
+        </section>
         <BassSoundControls
           presetName={BASS_SOUND_PRESETS[bassSoundPresetIndex].name}
           settings={bassSoundSettings}
@@ -574,9 +661,13 @@ function App() {
           >
             {bassExerciseCategories.map((category) => (
               <optgroup key={category.id} label={category.label}>
-                {category.exercises.map((exercise) => (
+                {category.exercises.map((exercise, categoryExerciseIndex) => (
                   <option key={exercise.id} value={exercise.id}>
-                    {exercise.title}
+                    {formatExerciseOptionLabel(
+                      category.id,
+                      exercise,
+                      categoryExerciseIndex,
+                    )}
                   </option>
                 ))}
               </optgroup>
@@ -624,17 +715,3 @@ function App() {
 }
 
 export default App;
-
-function shouldIgnorePlaybackShortcut(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
-    return false;
-  }
-
-  const tagName = target.tagName.toLowerCase();
-  return (
-    tagName === "input" ||
-    tagName === "select" ||
-    tagName === "textarea" ||
-    target.isContentEditable
-  );
-}

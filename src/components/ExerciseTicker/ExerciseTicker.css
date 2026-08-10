@@ -37,8 +37,12 @@
   animation: exercise-ticker-initial-marquee var(--exercise-ticker-initial-duration, 6s) linear forwards;
 }
 
+.exerciseTicker.waitingScroll span {
+  transform: translateX(-100%);
+}
+
 .exerciseTicker.loopScroll span {
-  animation: exercise-ticker-loop-marquee var(--exercise-ticker-duration, 18s) linear infinite;
+  animation: exercise-ticker-loop-marquee var(--exercise-ticker-duration, 18s) linear forwards;
 }
 
 .exerciseTicker.paused span {
@@ -114,7 +118,7 @@
 
 @keyframes exercise-ticker-loop-marquee {
   0% {
-    transform: translateX(100%);
+    transform: translateX(var(--exercise-ticker-loop-start, 100%));
   }
 
   100% {

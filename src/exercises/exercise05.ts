@@ -1,35 +1,20 @@
-import type { BassExercise, BassNoteEvent, BassStringName } from "../types/music";
+import type { BassNoteEvent } from "../types/music";
+import { createFourMeasureExercise } from "./exerciseUtils";
 
-const strings: readonly BassStringName[] = ["E", "A", "D", "G"];
-const openMidiByString: Record<BassStringName, number> = {
-  E: 28,
-  A: 33,
-  D: 38,
-  G: 43,
-};
+const motif: readonly Omit<BassNoteEvent, "id" | "startBeat">[] = [
+  { string: "E", fret: 0, durationBeats: 1, midiNote: 28 },
+  { string: "E", fret: 2, durationBeats: 1, midiNote: 30 },
+  { string: "E", fret: 3, durationBeats: 1, midiNote: 31 },
+  { string: "E", fret: 5, durationBeats: 1, midiNote: 33 },
+  { string: "A", fret: 0, durationBeats: 1, midiNote: 33 },
+  { string: "A", fret: 2, durationBeats: 1, midiNote: 35 },
+  { string: "A", fret: 3, durationBeats: 1, midiNote: 36 },
+  { string: "A", fret: 5, durationBeats: 1, midiNote: 38 },
+];
 
-const events: BassNoteEvent[] = strings.flatMap((string, stringIndex) =>
-  Array.from({ length: 13 }, (_, fret) => {
-    const eventIndex = stringIndex * 13 + fret;
-    return {
-      id: `exercise-05-${string}-${fret}`,
-      startBeat: eventIndex * 0.5,
-      durationBeats: 0.5,
-      string,
-      fret,
-      midiNote: openMidiByString[string] + fret,
-    };
-  }),
+export const exercise05 = createFourMeasureExercise(
+  "exercise-05",
+  "Exercice 5 - Cordes E/A avec repères 0-2-3-5 (MI/LA)",
+  76,
+  motif,
 );
-
-export const exercise05: BassExercise = {
-  id: "exercise-05",
-  title: "Exercice 5 — Vérification manche",
-  tempo: 70,
-  timeSignature: {
-    numerator: 4,
-    denominator: 4,
-  },
-  loop: true,
-  events,
-};

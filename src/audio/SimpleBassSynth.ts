@@ -28,9 +28,9 @@ export class SimpleBassSynth implements AudioEngine {
   private readonly voices = new Map<string, PlayingVoice>();
   private previewNoteId = 0;
   private settings: BassSoundSettings = {
-    volume: 72,
-    tone: 38,
-    drive: 10,
+    volume: 50,
+    tone: 18,
+    drive: 20,
     distortion: 0,
     delay: 0,
     reverb: 0,

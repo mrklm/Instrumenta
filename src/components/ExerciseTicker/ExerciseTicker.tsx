@@ -19,18 +19,20 @@ const TICKER_PIXELS_PER_SECOND = 52.27;
 const MIN_TICKER_DURATION_SECONDS = 18;
 const MIN_INITIAL_SCROLL_DURATION_SECONDS = 6;
 const TICKER_START_DELAY_MS = 10_000;
+const TICKER_LOOP_DELAY_MS = 3_000;
 const MIN_SPEED_MULTIPLIER = 0.5;
 const MAX_SPEED_MULTIPLIER = 3.5;
+
+type TickerPhase = "idle" | "initial" | "waiting" | "loop";
 
 export function ExerciseTicker({ exercise, handedness }: ExerciseTickerProps) {
   const containerRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
-  const [isScrolling, setIsScrolling] = useState(false);
+  const [tickerPhase, setTickerPhase] = useState<TickerPhase>("idle");
   const [isPaused, setIsPaused] = useState(false);
   const [isSpeedPanelOpen, setIsSpeedPanelOpen] = useState(false);
-  const [hasCompletedInitialScroll, setHasCompletedInitialScroll] =
-    useState(false);
   const [speedPercent, setSpeedPercent] = useState(50);
+  const [loopStartX, setLoopStartX] = useState(0);
   const [durationSeconds, setDurationSeconds] = useState(
     MIN_TICKER_DURATION_SECONDS,
   );
@@ -58,6 +60,7 @@ export function ExerciseTicker({ exercise, handedness }: ExerciseTickerProps) {
         contentWidth / pixelsPerSecond,
       );
 
+      setLoopStartX(containerWidth);
       setDurationSeconds(nextDuration);
       setInitialDurationSeconds(nextInitialDuration);
     };
@@ -78,17 +81,28 @@ export function ExerciseTicker({ exercise, handedness }: ExerciseTickerProps) {
   }, [speedMultiplier, tickerText]);
 
   useEffect(() => {
-    setIsScrolling(false);
+    setTickerPhase("idle");
     setIsPaused(false);
     setIsSpeedPanelOpen(false);
-    setHasCompletedInitialScroll(false);
 
     const timeoutId = window.setTimeout(() => {
-      setIsScrolling(true);
+      setTickerPhase("initial");
     }, TICKER_START_DELAY_MS);
 
     return () => window.clearTimeout(timeoutId);
   }, [tickerText]);
+
+  useEffect(() => {
+    if (tickerPhase !== "waiting") {
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setTickerPhase("loop");
+    }, TICKER_LOOP_DELAY_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [tickerPhase]);
 
   const toggleSpeedPanel = () => {
     const nextIsOpen = !isSpeedPanelOpen;
@@ -98,8 +112,8 @@ export function ExerciseTicker({ exercise, handedness }: ExerciseTickerProps) {
   };
 
   const handleAnimationEnd = () => {
-    if (isScrolling && !hasCompletedInitialScroll) {
-      setHasCompletedInitialScroll(true);
+    if (tickerPhase === "initial" || tickerPhase === "loop") {
+      setTickerPhase("waiting");
     }
   };
 
@@ -109,9 +123,9 @@ export function ExerciseTicker({ exercise, handedness }: ExerciseTickerProps) {
         type="button"
         className={[
           "exerciseTicker",
-          isScrolling ? "scrolling" : "",
-          isScrolling && !hasCompletedInitialScroll ? "initialScroll" : "",
-          isScrolling && hasCompletedInitialScroll ? "loopScroll" : "",
+          tickerPhase === "initial" ? "initialScroll" : "",
+          tickerPhase === "waiting" ? "waitingScroll" : "",
+          tickerPhase === "loop" ? "loopScroll" : "",
           isPaused ? "paused" : "",
         ]
           .filter(Boolean)
@@ -125,6 +139,7 @@ export function ExerciseTicker({ exercise, handedness }: ExerciseTickerProps) {
           {
             "--exercise-ticker-duration": `${durationSeconds}s`,
             "--exercise-ticker-initial-duration": `${initialDurationSeconds}s`,
+            "--exercise-ticker-loop-start": `${loopStartX}px`,
           } as CSSProperties
         }
       >

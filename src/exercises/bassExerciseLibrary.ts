@@ -367,7 +367,7 @@ export const bassExerciseCategories: readonly BassExerciseCategory[] = [
   },
   {
     id: "intermediate",
-    label: "Intermédiaires",
+    label: "Intermédiaire",
     exercises: intermediateExercises,
   },
   {
