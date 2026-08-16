@@ -2,6 +2,11 @@
 
 Toutes les évolutions notables d'Instrumenta sont listées ici.
 
+## [1.6.6] - 2026-08-16
+
+### Corrigé
+- Harmonisation des niveaux sonores entre les exercices Débutant, Intermédiaire et Avancé.
+
 ## [1.6.5] - 2026-08-10
 
 ### Modifié

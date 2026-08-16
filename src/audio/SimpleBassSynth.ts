@@ -22,6 +22,8 @@ interface EffectNodes {
   reverbWet: GainNode;
 }
 
+const DEFAULT_NOTE_VELOCITY = 90 / 127;
+
 export class SimpleBassSynth implements AudioEngine {
   private audioContext: AudioContext | null = null;
   private effectNodes: EffectNodes | null = null;
@@ -87,7 +89,7 @@ export class SimpleBassSynth implements AudioEngine {
     const context = this.getContext();
     const now = context.currentTime;
     const frequency = midiNoteToFrequency(event.midiNote);
-    const velocity = event.velocity ?? 0.8;
+    const velocity = normalizeVelocity(event.velocity);
     const oscillator = context.createOscillator();
     const harmonicOscillator = context.createOscillator();
     const filter = context.createBiquadFilter();
@@ -373,4 +375,11 @@ export class SimpleBassSynth implements AudioEngine {
 
     return impulse;
   }
+}
+
+function normalizeVelocity(velocity: number | undefined): number {
+  const normalizedVelocity =
+    velocity === undefined ? DEFAULT_NOTE_VELOCITY : velocity > 1 ? velocity / 127 : velocity;
+
+  return Math.min(Math.max(normalizedVelocity, 0), 1);
 }
