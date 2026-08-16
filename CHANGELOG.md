@@ -2,6 +2,11 @@
 
 Toutes les évolutions notables d'Instrumenta sont listées ici.
 
+## [1.6.7] - 2026-08-16
+
+### Corrigé
+- Correction de l'enchaînement des notes courtes dans les exercices de motif pour améliorer le bouclage des grilles.
+
 ## [1.6.6] - 2026-08-16
 
 ### Corrigé

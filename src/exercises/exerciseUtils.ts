@@ -15,6 +15,33 @@ export function createExerciseEvents(
   });
 }
 
+export function createSequentialExerciseEvents(
+  exerciseId: string,
+  motif: readonly Omit<BassNoteEvent, "id" | "startBeat">[],
+  lengthBeats = 16,
+): BassNoteEvent[] {
+  const events: BassNoteEvent[] = [];
+  let currentBeat = 0;
+  let noteIndex = 0;
+
+  while (currentBeat < lengthBeats) {
+    const note = motif[noteIndex % motif.length];
+    const durationBeats = Math.min(note.durationBeats, lengthBeats - currentBeat);
+
+    events.push({
+      ...note,
+      durationBeats,
+      id: `${exerciseId}-note-${noteIndex + 1}`,
+      startBeat: currentBeat,
+    });
+
+    currentBeat += durationBeats;
+    noteIndex += 1;
+  }
+
+  return events;
+}
+
 export function createFourMeasureExercise(
   id: string,
   title: string,
@@ -50,6 +77,6 @@ export function createPatternExercise(
       denominator: 4,
     },
     loop: true,
-    events: createExerciseEvents(id, motif, lengthBeats),
+    events: createSequentialExerciseEvents(id, motif, lengthBeats),
   };
 }

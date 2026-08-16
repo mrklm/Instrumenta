@@ -67,6 +67,6 @@ npm run build
 
 ## Version
 
-Version actuelle : `1.6.6`
+Version actuelle : `1.6.7`
 
 Les évolutions sont listées dans [CHANGELOG.md](CHANGELOG.md).
