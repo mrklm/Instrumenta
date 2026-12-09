@@ -421,7 +421,7 @@ function App() {
           <button
             type="button"
             className={
-              handedness === "left" ? "handModeButton active" : "handModeButton"
+              handedness !== "right" ? "handModeButton active" : "handModeButton"
             }
             aria-label="Passer en mode main gauche"
             title="Mode gaucher"

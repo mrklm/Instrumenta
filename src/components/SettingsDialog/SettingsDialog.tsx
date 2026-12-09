@@ -93,6 +93,15 @@ export function SettingsDialog({
             />
             Mode gaucher
           </label>
+          <label title="Basse de droitier retournée, cordes non remontées">
+            <input
+              type="radio"
+              name="settings-handedness"
+              checked={handedness === "leftUpsideDown"}
+              onChange={() => onHandednessChange("leftUpsideDown")}
+            />
+            Mode gaucher inversé
+          </label>
         </fieldset>
       </section>
     </div>

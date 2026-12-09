@@ -181,13 +181,18 @@ export function getPhotoFretX(fret: number, handedness: Handedness): number {
   return getLayout(handedness).fretX[safeFret];
 }
 
+/** Côté de la tête du manche sur la photo : seul le mode gaucher la place à droite. */
+function getNeckSide(handedness: Handedness): "right" | "left" {
+  return handedness === "left" ? "left" : "right";
+}
+
 export function getPhotoFretCenterX(
   fret: number,
   handedness: Handedness,
 ): number {
   if (fret === 0) {
     const nutX = getPhotoFretX(0, handedness);
-    return handedness === "right" ? nutX - 34 : nutX + 34;
+    return getNeckSide(handedness) === "right" ? nutX - 34 : nutX + 34;
   }
 
   const previous = getPhotoFretX(fret - 1, handedness);
@@ -196,7 +201,7 @@ export function getPhotoFretCenterX(
 }
 
 export function getFretLabelX(fret: number, handedness: Handedness): number {
-  if (handedness === "left") {
+  if (getNeckSide(handedness) === "left") {
     return LEFT_HANDED_LABEL_X[clampFret(fret)];
   }
 
@@ -208,7 +213,7 @@ export function getFretLabelX(fret: number, handedness: Handedness): number {
 }
 
 export function getFretLabelY(handedness: Handedness): number {
-  return handedness === "left" ? 356 : 390;
+  return getNeckSide(handedness) === "left" ? 356 : 390;
 }
 
 export function getNoteHighlightRect(
@@ -253,6 +258,15 @@ export function getNoteHighlightRect(
 }
 
 function getLayout(handedness: Handedness) {
+  if (handedness === "leftUpsideDown") {
+    return {
+      fretX: RIGHT_HANDED_FRET_X,
+      stringY: invertStrings(RIGHT_HANDED_STRING_Y),
+      stringGuide: invertStrings(RIGHT_HANDED_STRING_GUIDE),
+      stringLabel: invertStrings(RIGHT_HANDED_STRING_LABEL),
+    };
+  }
+
   if (handedness === "right") {
     return {
       fretX: RIGHT_HANDED_FRET_X,
@@ -270,6 +284,13 @@ function getLayout(handedness: Handedness) {
   };
 }
 
+/** Échange la position des cordes : G ↔ E et D ↔ A. */
+function invertStrings<T>(
+  values: Record<BassStringName, T>,
+): Record<BassStringName, T> {
+  return { G: values.E, D: values.A, A: values.D, E: values.G };
+}
+
 function clampFret(fret: number): number {
   return Math.min(Math.max(Math.round(fret), 0), 12);
 }
@@ -278,7 +299,7 @@ function getTouchOffset(
   string: BassStringName,
   handedness: Handedness,
 ): number {
-  return handedness === "right"
+  return getNeckSide(handedness) === "right"
     ? RIGHT_HANDED_TOUCH_OFFSET[string]
     : LEFT_HANDED_TOUCH_OFFSET[string];
 }

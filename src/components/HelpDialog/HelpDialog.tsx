@@ -77,6 +77,7 @@ export function HelpDialog({ isOpen, onClose }: HelpDialogProps) {
       steps: [
         "Les mains situées de part et d'autre du titre Instrumenta changent l'orientation du manche.",
         "Cliquez sur la main gauche pour passer en mode gaucher, ou sur la main droite pour revenir en mode droitier.",
+        "Le mode gaucher inversé, disponible dans les paramètres, correspond à une basse de droitier jouée retournée sans remonter les cordes : le manche garde l'orientation droitier, mais la corde de Mi (E) est en haut et la corde de Sol (G) en bas.",
         "En mode gaucher, les indications pédagogiques qui mentionnent main gauche ou main droite sont adaptées automatiquement.",
       ],
     },

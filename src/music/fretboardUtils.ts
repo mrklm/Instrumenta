@@ -18,7 +18,7 @@ export function getFretX(
   const normalized = Math.min(Math.max(fret, 0), fretCount) / fretCount;
   const rightHandedX = paddingX + normalized * playableWidth;
 
-  if (handedness === "right") {
+  if (handedness !== "left") {
     return rightHandedX;
   }
 
@@ -34,7 +34,7 @@ export function getFretCenterX(
 ): number {
   if (fret === 0) {
     const nutX = getFretX(0, fretCount, width, handedness, paddingX);
-    return handedness === "right" ? nutX - 24 : nutX + 24;
+    return handedness !== "left" ? nutX - 24 : nutX + 24;
   }
 
   const previous = getFretX(fret - 1, fretCount, width, handedness, paddingX);

@@ -39,4 +39,14 @@ describe("photoFretboardLayout", () => {
     expect(getPhotoStringY("G", "right")).toBe(418);
     expect(getPhotoStringY("G", "left")).toBe(412);
   });
+
+  it("inverse les cordes sur le manche droitier en mode gaucher inversé", () => {
+    expect(getPhotoFretX(12, "leftUpsideDown")).toBe(1391);
+    expect(getPhotoStringY("E", "leftUpsideDown")).toBe(418);
+    expect(getPhotoStringY("G", "leftUpsideDown")).toBe(508);
+
+    const rect = getNoteHighlightRect("G", 3, "leftUpsideDown");
+    expect(rect.centerX).toBe(715);
+    expect(rect.centerY).toBe(490);
+  });
 });

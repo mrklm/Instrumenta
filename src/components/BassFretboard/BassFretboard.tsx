@@ -26,7 +26,7 @@ export function BassFretboard({
 }: BassFretboardProps) {
   const frets = Array.from({ length: fretCount + 1 }, (_, fret) => fret);
   const fretboardImage =
-    handedness === "right" ? rightFretboardImage : leftFretboardImage;
+    handedness === "left" ? leftFretboardImage : rightFretboardImage;
   const activeReadoutY = handedness === "left" ? 232 : 252;
   const activeReadoutTextY = handedness === "left" ? 306 : 326;
 
