@@ -2,6 +2,11 @@
 
 Toutes les évolutions notables d'Instrumenta sont listées ici.
 
+## [1.6.9] - 2026-12-09
+
+### Modifié
+- Le mode gaucher inversé s'active désormais par une simple icône, à droite des modes droitier et gaucher.
+
 ## [1.6.8] - 2026-12-09
 
 ### Ajouté

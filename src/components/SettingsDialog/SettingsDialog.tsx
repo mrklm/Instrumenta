@@ -94,16 +94,19 @@ export function SettingsDialog({
             />
             Mode gaucher
           </label>
-          <label title="Basse de droitier retournée, cordes non remontées">
-            <input
-              type="radio"
-              name="settings-handedness"
-              checked={handedness === "leftUpsideDown"}
-              onChange={() => onHandednessChange("leftUpsideDown")}
-            />
-            <img className="settingsModeIcon" src={jimiModeIcon} alt="" />
-            Mode gaucher inversé
-          </label>
+          <button
+            type="button"
+            className={
+              handedness === "leftUpsideDown"
+                ? "settingsModeIconButton active"
+                : "settingsModeIconButton"
+            }
+            aria-label="Mode gaucher inversé : basse de droitier retournée, cordes non remontées"
+            aria-pressed={handedness === "leftUpsideDown"}
+            onClick={() => onHandednessChange("leftUpsideDown")}
+          >
+            <img src={jimiModeIcon} alt="" />
+          </button>
         </fieldset>
       </section>
     </div>
