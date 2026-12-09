@@ -1,4 +1,5 @@
 import type { Handedness } from "../../types/music";
+import jimiModeIcon from "../../../assets/mode-jimi.png";
 import { THEME_NAMES, type ThemeName } from "../../theme/themes";
 import "./SettingsDialog.css";
 
@@ -100,6 +101,7 @@ export function SettingsDialog({
               checked={handedness === "leftUpsideDown"}
               onChange={() => onHandednessChange("leftUpsideDown")}
             />
+            <img className="settingsModeIcon" src={jimiModeIcon} alt="" />
             Mode gaucher inversé
           </label>
         </fieldset>

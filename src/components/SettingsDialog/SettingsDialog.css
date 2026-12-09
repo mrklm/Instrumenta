@@ -94,6 +94,12 @@
   accent-color: var(--color-accent);
 }
 
+.settingsModeIcon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
 @media (max-width: 680px) {
   .settingsOverlay {
     place-items: start stretch;

@@ -6,6 +6,7 @@ Toutes les évolutions notables d'Instrumenta sont listées ici.
 
 ### Ajouté
 - Mode gaucher inversé dans les paramètres : basse de droitier retournée, cordes non remontées (Mi en haut, Sol en bas).
+- Icône dédiée pour le bouton du mode gaucher inversé.
 
 ## [1.6.7] - 2026-08-16
 
