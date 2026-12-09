@@ -2,8 +2,8 @@ export type BassStringName = "E" | "A" | "D" | "G";
 
 /**
  * "leftUpsideDown" : gaucher jouant une basse de droitier retournée, sans
- * remonter les cordes (à la Jimi Hendrix). Le manche garde l'orientation du
- * mode droitier, mais l'ordre visuel des cordes est inversé.
+ * remonter les cordes (à la Jimi Hendrix). La photo droitier est affichée en
+ * miroir horizontal (tête à droite, clés en haut) et l'ordre des cordes est inversé.
  */
 export type Handedness = "right" | "left" | "leftUpsideDown";
 

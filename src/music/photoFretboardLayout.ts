@@ -181,9 +181,9 @@ export function getPhotoFretX(fret: number, handedness: Handedness): number {
   return getLayout(handedness).fretX[safeFret];
 }
 
-/** Côté de la tête du manche sur la photo : seul le mode gaucher la place à droite. */
+/** Côté de la tête du manche sur la photo : seul le mode droitier la place à gauche. */
 function getNeckSide(handedness: Handedness): "right" | "left" {
-  return handedness === "left" ? "left" : "right";
+  return handedness === "right" ? "right" : "left";
 }
 
 export function getPhotoFretCenterX(
@@ -201,19 +201,19 @@ export function getPhotoFretCenterX(
 }
 
 export function getFretLabelX(fret: number, handedness: Handedness): number {
-  if (getNeckSide(handedness) === "left") {
+  if (handedness === "left") {
     return LEFT_HANDED_LABEL_X[clampFret(fret)];
   }
 
   if (fret === 0) {
-    return getPhotoFretX(0, handedness) - 34;
+    return getPhotoFretCenterX(0, handedness);
   }
 
   return getPhotoFretCenterX(fret, handedness);
 }
 
 export function getFretLabelY(handedness: Handedness): number {
-  return getNeckSide(handedness) === "left" ? 356 : 390;
+  return handedness === "left" ? 356 : 390;
 }
 
 export function getNoteHighlightRect(
@@ -260,10 +260,10 @@ export function getNoteHighlightRect(
 function getLayout(handedness: Handedness) {
   if (handedness === "leftUpsideDown") {
     return {
-      fretX: RIGHT_HANDED_FRET_X,
+      fretX: UPSIDE_DOWN_FRET_X,
       stringY: invertStrings(RIGHT_HANDED_STRING_Y),
-      stringGuide: invertStrings(RIGHT_HANDED_STRING_GUIDE),
-      stringLabel: invertStrings(RIGHT_HANDED_STRING_LABEL),
+      stringGuide: invertStrings(UPSIDE_DOWN_STRING_GUIDE),
+      stringLabel: invertStrings(UPSIDE_DOWN_STRING_LABEL),
     };
   }
 
@@ -283,6 +283,30 @@ function getLayout(handedness: Handedness) {
     stringLabel: LEFT_HANDED_STRING_LABEL,
   };
 }
+
+/** Abscisse sur la photo droitier retournée horizontalement. */
+function mirrorX(x: number): number {
+  return PHOTO_FRETBOARD_SIZE.width - x;
+}
+
+function mirrorPoints<T extends Point | Point[]>(
+  values: Record<BassStringName, T>,
+): Record<BassStringName, T> {
+  const mirror = (point: Point): Point => ({ x: mirrorX(point.x), y: point.y });
+  const mapValue = (value: T) =>
+    (Array.isArray(value) ? value.map(mirror) : mirror(value as Point)) as T;
+  return {
+    G: mapValue(values.G),
+    D: mapValue(values.D),
+    A: mapValue(values.A),
+    E: mapValue(values.E),
+  };
+}
+
+// Mode Jimi : photo droitier en miroir horizontal (tête à droite, clés en haut).
+const UPSIDE_DOWN_FRET_X = RIGHT_HANDED_FRET_X.map(mirrorX);
+const UPSIDE_DOWN_STRING_GUIDE = mirrorPoints(RIGHT_HANDED_STRING_GUIDE);
+const UPSIDE_DOWN_STRING_LABEL = mirrorPoints(RIGHT_HANDED_STRING_LABEL);
 
 /** Échange la position des cordes : G ↔ E et D ↔ A. */
 function invertStrings<T>(

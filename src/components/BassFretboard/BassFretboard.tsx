@@ -45,6 +45,11 @@ export function BassFretboard({
           width={width}
           height={imageHeight}
           preserveAspectRatio="xMidYMid meet"
+          transform={
+            handedness === "leftUpsideDown"
+              ? `translate(${width} 0) scale(-1 1)`
+              : undefined
+          }
         />
 
         {frets.map((fret) => {

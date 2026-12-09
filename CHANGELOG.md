@@ -2,6 +2,11 @@
 
 Toutes les évolutions notables d'Instrumenta sont listées ici.
 
+## [1.6.10] - 2026-12-09
+
+### Corrigé
+- Mode gaucher inversé : le manche est affiché tête à droite, clés vers le haut (miroir horizontal du manche droitier), cordes toujours inversées.
+
 ## [1.6.9] - 2026-12-09
 
 ### Modifié

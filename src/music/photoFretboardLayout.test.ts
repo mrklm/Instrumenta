@@ -40,13 +40,17 @@ describe("photoFretboardLayout", () => {
     expect(getPhotoStringY("G", "left")).toBe(412);
   });
 
-  it("inverse les cordes sur le manche droitier en mode gaucher inversé", () => {
-    expect(getPhotoFretX(12, "leftUpsideDown")).toBe(1391);
+  it("retourne la photo droitier et inverse les cordes en mode gaucher inversé", () => {
+    expect(getPhotoFretX(0, "leftUpsideDown")).toBe(1758 - 462);
+    expect(getPhotoFretX(12, "leftUpsideDown")).toBe(1758 - 1391);
     expect(getPhotoStringY("E", "leftUpsideDown")).toBe(418);
     expect(getPhotoStringY("G", "leftUpsideDown")).toBe(508);
 
     const rect = getNoteHighlightRect("G", 3, "leftUpsideDown");
-    expect(rect.centerX).toBe(715);
+    expect(rect.centerX).toBe(1758 - 715);
     expect(rect.centerY).toBe(490);
+
+    const open = getNoteHighlightRect("G", 0, "leftUpsideDown");
+    expect(open.centerX).toBe(1758 - 428);
   });
 });
